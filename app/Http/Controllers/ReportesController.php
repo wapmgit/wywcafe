@@ -285,7 +285,7 @@ class ReportesController extends Controller
 //dd($venta);
             $detalles=DB::table('detalle_venta as dv')
             -> join('articulo as a','dv.idarticulo','=','a.idarticulo')
-            -> select('a.nombre as articulo','dv.idarticulo','dv.cantidad','dv.iddetalle_venta','dv.descuento','dv.precio_venta')
+            -> select('a.nombre as articulo','dv.idarticulo','dv.cantidad','dv.unidad','dv.cntgrp','dv.iddetalle_venta','dv.descuento','dv.precio_venta')
             -> where ('dv.idventa','=',$id)
             ->get();
 			$recibo=DB::table('recibos as r')-> where ('r.idventa','=',$id)
@@ -296,7 +296,7 @@ class ReportesController extends Controller
       
     }
     public function store(DevolucionFormRequest $request){
-//dd($request);
+
 	$ide=Auth::user()->idempresa;
 	$user=Auth::user()->name;
     $devolucion=new Devolucion;
@@ -334,6 +334,7 @@ class ReportesController extends Controller
 //registra el detalle de la devolucion
         $idarticulo = $request -> get('idarticulo');
         $cantidad = $request -> get('cantidad');
+        $cntgrp = $request -> get('cntgrp');
         $descuento = $request -> get('descuento');
         $precio_venta = $request -> get('precio_venta');
 
@@ -347,7 +348,7 @@ class ReportesController extends Controller
             $detalle->precio_venta=$precio_venta[$cont];
 			$detalle->save();
             $articulo=Articulo::findOrFail($idarticulo[$cont]);
-            $articulo->stock=($articulo->stock+$cantidad[$cont]);
+            $articulo->stock=($articulo->stock+($cantidad[$cont]*$cntgrp[$cont]));
 			$articulo->update();
 			$deposito=DB::table('existencia')->select('id')
             ->where('idempresa','=',$ide)
@@ -355,13 +356,13 @@ class ReportesController extends Controller
             ->where('idarticulo','=',$idarticulo[$cont])		
             ->first();
 					$exis=Existencia::findOrFail($deposito->id);
-					$exis->existencia=($exis->existencia+$cantidad[$cont]);
+					$exis->existencia=($exis->existencia+($cantidad[$cont]*$cntgrp[$cont]));
 					$exis->update();
 		$kar=new Kardex;
 		$kar->fecha=$mytime->toDateTimeString();
 		$kar->documento="DEV:V-".$request->get('comprobante');
 		$kar->idarticulo=$idarticulo[$cont];
-		$kar->cantidad=$cantidad[$cont];
+		$kar->cantidad=($cantidad[$cont]*$cntgrp[$cont]);
 		$kar->costo=$precio_venta[$cont];
 		$kar->tipo=1; 
 		$kar->user=$user;

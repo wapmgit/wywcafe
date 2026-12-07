@@ -12,13 +12,13 @@ role="dialog" tabindex="-1" id="modaldevolucion">
 			</div>
 			<div class="modal-body">
 			<div class="col-lg-12 col-sm-12 col-md-12 col-xs-12">
-			<label id="art"></label>
+			<label id="art"></label>  {{$det->unidad}}
 			</div>
 				<div class="col-lg-6 col-sm-6 col-md-6 col-xs-12">
             		 <div class="form-group">
             			<label for="nombre">Nueva Cantidad</label>
             			<input type="number" step="any" name="cantidad" id="idcantidad" min="1" required value="" class="form-control">
-					<input type="hidden" name="idventa"  value="{{$venta->idventa}}" >
+						<input type="hidden" name="idventa"  value="{{$venta->idventa}}" >
 						<input type="hidden" name="idarticulo"  id="idarticulo" value="" >
 						<input type="hidden" name="pcomi"  value="{{$venta->comision}}"  >
 						<input type="hidden" name="tasa"  value="{{$venta->tasa}}" >

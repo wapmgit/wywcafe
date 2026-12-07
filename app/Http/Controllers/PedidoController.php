@@ -332,15 +332,16 @@ return Redirect::to('pedido/pedido/'.$detalleventa->idventa);
 	$user=Auth::user()->name;
     $detalleventa=DetalleVenta::findOrFail($request->iddetalle);
 		$idar=$detalleventa->idarticulo;
+		$cntgrp=$detalleventa->cntgrp;
 		$vdolar=$request -> get('tasa');
 		$costo=$detalleventa->costoarticulo;
 		$costofacant=$costo*$detalleventa->cantidad;
-		$costofnuevo=$costo*$request -> get('cantidad');
+		$costofnuevo=$costo*($request -> get('cantidad')*$cntgrp);
 		
-		$aux= $detalleventa->cantidad*$detalleventa->precio_venta;
-		$aux2=$request -> get('cantidad')*$request -> get('precio');
+		$aux= ($detalleventa->cantidad*$cntgrp)*$detalleventa->precio_venta;
+		$aux2=($request -> get('cantidad')*$cntgrp)*$request -> get('precio');
 	
-		$nc=($detalleventa->cantidad-$request -> get('cantidad'));
+		$nc=(($detalleventa->cantidad*$cntgrp)-($request -> get('cantidad')*$cntgrp));
 	
 		if($nc>0){$doc="DEV:P-".$request -> get('idventa'); $tipo=1; }
 		
@@ -381,24 +382,24 @@ return Redirect::to('pedido/pedido/'.$detalleventa->idventa);
 			}
 			if($artcomi->iva>0){ 
 					$subivant=truncar((($detalleventa->precio_venta)/(($artcomi->iva/100)+1)), 2);
-					$subivant=($detalleventa->cantidad*truncar(($subivant*$vdolar),2));
+					$subivant=(($detalleventa->cantidad*$cntgrp)*truncar(($subivant*$vdolar),2));
 					//
 					//dd($subivant);
 					$subivanew=truncar((($request -> get('precio'))/(($artcomi->iva/100)+1)), 2);
-					$subivanew=($request -> get('cantidad')*truncar(($subivanew*$vdolar),2));
+					$subivanew=((request -> get('cantidad')*$cntgrp)*truncar(($subivanew*$vdolar),2));
 					//dd($subivanew);
 					$ctofl=truncar(($costo*1.01),2);
 					$subivaf=truncar((($ctofl)/(($artcomi->iva/100)+1)), 2);
-					$subivaf=($detalleventa->cantidad*truncar(($subivaf*$vdolar),2));
+					$subivaf=(($detalleventa->cantidad*$cntgrp)*truncar(($subivaf*$vdolar),2));
 				//	dd($subivaf);
 					$subivafnew=truncar((($ctofl)/(($artcomi->iva/100)+1)), 2);
-					$subivafnew=($request -> get('cantidad')*truncar(($subivafnew*$vdolar),2));
+					$subivafnew=(($request -> get('cantidad')*$cntgrp)*truncar(($subivafnew*$vdolar),2));
 				$subexeant=0;
 				$subexenew=0;
 			}else{
 				$subivant=$subivanew=$subivaf=$subivafnew=0;
-					$subexeant=truncar($detalleventa->cantidad*(($detalleventa->precio_venta*$vdolar)),2);
-					$subexenew=truncar($request -> get('cantidad')*(($request -> get('precio')*$vdolar)),2);
+					$subexeant=truncar(($detalleventa->cantidad*$cntgrp)*(($detalleventa->precio_venta*$vdolar)),2);
+					$subexenew=truncar(($request -> get('cantidad')*$cntgrp)*(($request -> get('precio')*$vdolar)),2);
 					//dd($subexeant." <->".$subexenew);
 			}
 			//del gasto adm
@@ -416,7 +417,7 @@ return Redirect::to('pedido/pedido/'.$detalleventa->idventa);
 					$venta->montocomision=$nmcomision;		
 					$venta->update();	
 				}
-	$detalleventa->cantidad=$request -> get('cantidad');
+	$detalleventa->cantidad=$request -> get('cantidad')*$cntgrp;
 	$detalleventa->precio_venta=$request -> get('precio');
 	$detalleventa->update();
 	$deposito=DB::table('existencia')->select('id')

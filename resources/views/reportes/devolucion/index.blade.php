@@ -50,6 +50,7 @@
                       <thead style="background-color: #A9D0F5">
                      
                           <th>Articulo</th>
+                          <th>Unidad</th>
                           <th>Cantidad</th>
                           <th>Descuento</th>
                           <th>Precio venta</th>
@@ -64,6 +65,8 @@
                         @foreach($detalles as $det)
                         <tr >
                           <td><input type="hidden" name="idarticulo[]" value="{{$det->idarticulo}}">{{$det->articulo}}</td>
+                          <td><input type="hidden" name="cntgrp[]" value="{{$det->cntgrp}}">
+						  <input type="hidden" name="unidad[]" value="{{$det->idarticulo}}">{{$det->unidad}}</td>
                           <td><?php 
 						    if(($det->cantidad>0)and ($venta->devolu==0) and ($venta->saldo>0)){
 						  ?>
